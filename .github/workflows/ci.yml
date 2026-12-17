@@ -1,0 +1,47 @@
+name: Practice Desk CI
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: practice
+          POSTGRES_PASSWORD: practice
+          POSTGRES_DB: practice_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd 'pg_isready -U practice -d practice_test'
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://practice:practice@127.0.0.1:5432/practice_test
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: uv sync --locked
+      - run: uv run ruff check backend scripts tests
+      - run: uv run python -m pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm run build --prefix frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Run browser workflow against PostgreSQL and the worker
+        env:
+          DATABASE_URL: postgresql://practice:practice@127.0.0.1:5432/practice_test
+        run: |
+          uv run python -m backend.db
+          uv run python -m backend.worker > /tmp/practice-worker.log 2>&1 &
+          uv run python -m uvicorn backend.app:app --no-access-log > /tmp/practice-api.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8000/healthz
+          npm run test:browser --prefix frontend

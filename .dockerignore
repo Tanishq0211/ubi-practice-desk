@@ -1,0 +1,15 @@
+.git
+.private
+.serena
+.env*
+.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+frontend/dist
+test-results
+playwright-report
+var
+*.pdf
+*.zip
