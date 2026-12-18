@@ -1,5 +1,7 @@
 name: Practice Desk CI
 on: [push, pull_request]
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -19,19 +21,22 @@ jobs:
       TEST_DATABASE_URL: postgresql://practice:practice@127.0.0.1:5432/practice_test
       OMP_THREAD_LIMIT: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10
         with:
           python-version: '3.12'
+          version: '0.11.25'
+          enable-cache: false
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
       - run: uv sync --locked
       - run: uv run ruff check backend scripts tests
       - run: uv run python -m pytest -q
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
       - run: npm ci --prefix frontend
       - run: npm run build --prefix frontend
       - run: npx playwright install --with-deps chromium
