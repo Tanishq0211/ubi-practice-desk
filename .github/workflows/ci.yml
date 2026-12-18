@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: '3.12'
           version: '0.11.25'
@@ -46,7 +46,10 @@ jobs:
           DATABASE_URL: postgresql://practice:practice@127.0.0.1:5432/practice_test
         run: |
           uv run python -m backend.db
-          uv run python -m backend.worker > /tmp/practice-worker.log 2>&1 &
-          uv run python -m uvicorn backend.app:app --no-access-log > /tmp/practice-api.log 2>&1 &
+          .venv/bin/python -m backend.worker > /tmp/practice-worker.log 2>&1 &
+          worker_pid=$!
+          .venv/bin/python -m uvicorn backend.app:app --no-access-log > /tmp/practice-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" "$worker_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8000/healthz
           npm run test:browser --prefix frontend
