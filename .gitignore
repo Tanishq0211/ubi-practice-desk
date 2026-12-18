@@ -1,4 +1,6 @@
 .private/
+.vercel/
+/supabase/.temp/
 .serena/
 .env
 .env.*

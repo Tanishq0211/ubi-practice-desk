@@ -5,8 +5,8 @@
   "buildCommand": "npm run build --prefix frontend",
   "outputDirectory": "frontend/dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://replace-with-railway-host.example/api/:path*" },
-    { "source": "/healthz", "destination": "https://replace-with-railway-host.example/healthz" }
+    { "source": "/api/:path*", "destination": "https://api-production-ff7a5775.up.railway.app/api/:path*" },
+    { "source": "/healthz", "destination": "https://api-production-ff7a5775.up.railway.app/healthz" }
   ],
   "headers": [
     {
