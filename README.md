@@ -2,7 +2,7 @@
 
 Practice Desk helps accountants review paperwork, verify invoice totals, and ask questions with source citations. An accounting practice manages access to client workspaces. Every document, job, search, conversation and evidence link is checked against that scope.
 
-**Deployment status:** The prototype has been verified locally. A reviewer-facing URL still requires cloud provisioning and verification. See [deployment runbook](DEPLOYMENT.md).
+**Live reviewer demo** is available at [Practice Desk](https://ubi-practice-desk.vercel.app). A temporary reviewer account can be supplied privately. Vercel serves the frontend, Railway runs the API and worker, and Supabase provides PostgreSQL and private original-file storage. See the [deployment runbook](DEPLOYMENT.md).
 
 ![Document library, using synthetic records](frontend/screenshots/document-library.png)
 
@@ -75,6 +75,6 @@ The package also accepts `PD_BROWSER_CHANNEL=chrome` and `PD_BROWSER_URL` for br
 
 ## Limitations and attribution
 
-Image OCR is English-first. Complex borderless tables, unstructured invoices and heavily degraded or handwritten rows can require manual review. Supplier and agreement reasoning is intentionally conservative. Conversation history is stored, and each question is retrieved independently. Document retention/deletion, verified email invitations, automated object-orphan cleanup and production monitoring are follow-up features. Cloud services and live Gemini inference must be verified separately after account setup.
+Image OCR is English-first. Complex borderless tables, unstructured invoices and heavily degraded or handwritten rows can require manual review. Supplier and agreement reasoning is conservative. Conversation history is stored, and each question is retrieved independently. Document retention/deletion, verified email invitations, automated object-orphan cleanup and production monitoring are follow-up features. Gemini is disabled in the hosted demo, which uses local CPU OCR.
 
 OpenAI Codex assisted with implementation, tests, interface and documentation. Runtime dependencies include FastAPI, PostgreSQL, React, PyMuPDF/MuPDF, Pillow, Tesseract and optional Gemini API. Python and JavaScript dependencies are locked. Practice Desk is licensed under [GNU AGPL-3.0](LICENSE).

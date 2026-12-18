@@ -16,7 +16,7 @@ flowchart LR
   Q -->|Firm and client filtered Ready chunks| P
 ```
 
-Locally, the built React UI is served through FastAPI. Local PostgreSQL stores original bytes when there is no Supabase Storage configuration. In cloud configuration, only the database and private bucket persist data. API and worker containers require no mounted disk. The two execution paths share extraction, job state, search and authorization code. Cloud services have deployment manifests and a runbook. Their live operation still requires verification.
+Locally, the built React UI is served through FastAPI. Local PostgreSQL stores original bytes when there is no Supabase Storage configuration. In the hosted demo, only the database and private bucket persist data. API and worker containers require no mounted disk. The two execution paths share extraction, job state, search and authorization code. [Hosted demo](https://ubi-practice-desk.vercel.app) · [Deployment runbook](../DEPLOYMENT.md)
 
 A practice is the tenant. An owner or administrator can access its workspaces. An accountant requires a client assignment, and a client contact has exactly one assignment in a firm. Users can belong to multiple practices through explicit assignment. Signup creates a user record only. Browsers never connect to PostgreSQL or Storage. Within the API, every sensitive handler checks the session, workspace and concrete resource. The database enforces composite relationships that prevent a document or chunk from being joined to another tenant's workspace. Practice Desk tables live in a non-exposed schema with `PUBLIC` privileges revoked. End-user authorization lives in the API.
 
